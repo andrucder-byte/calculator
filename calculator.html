@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #99E3E4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .calculator {
+    background: #99E3E4;
+    border-radius: 24px;
+    padding: 16px;
+    width: 320px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+
+  .display {
+    background: #3ABCBE;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 3px solid #2aa8aa;
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .display .expression {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    min-height: 18px;
+    word-break: break-all;
+  }
+
+  .display .result {
+    font-family: 'DM Mono', monospace;
+    font-size: 32px;
+    font-weight: 500;
+    color: white;
+    word-break: break-all;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .btn {
+    background: #CDF0F0;
+    border: 2px solid #a8dede;
+    border-radius: 10px;
+    padding: 16px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: #2a2a2a;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    box-shadow: 0 3px 0 #8ecece;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0px 0 #8ecece;
+    background: #b0e4e4;
+  }
+
+  .btn.operator {
+    background: #3ABCBE;
+    border-color: #2aa8aa;
+    color: white;
+    box-shadow: 0 3px 0 #1a9496;
+  }
+
+  .btn.operator:active {
+    box-shadow: 0 0px 0 #1a9496;
+    background: #2aa8aa;
+  }
+
+  .btn.equals {
+    background: #2a6b6c;
+    border-color: #1a5050;
+    color: white;
+    box-shadow: 0 3px 0 #0f3535;
+  }
+
+  .btn.equals:active {
+    box-shadow: 0 0px 0 #0f3535;
+    background: #1a5050;
+  }
+
+  .btn.clear {
+    background: #ff7c7c;
+    border-color: #e05555;
+    color: white;
+    box-shadow: 0 3px 0 #c03030;
+  }
+
+  .btn.clear:active {
+    box-shadow: 0 0px 0 #c03030;
+    background: #e05555;
+  }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display">
+    <div class="expression" id="expression"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="btn-grid">
+    <button class="btn clear" onclick="handleBtn('C')">C</button>
+    <button class="btn operator" onclick="handleBtn('(')">(</button>
+    <button class="btn operator" onclick="handleBtn(')')">)</button>
+    <button class="btn operator" onclick="handleBtn('/')">/</button>
+
+    <button class="btn" onclick="handleBtn('1')">1</button>
+    <button class="btn" onclick="handleBtn('2')">2</button>
+    <button class="btn" onclick="handleBtn('3')">3</button>
+    <button class="btn operator" onclick="handleBtn('X')">X</button>
+
+    <button class="btn" onclick="handleBtn('4')">4</button>
+    <button class="btn" onclick="handleBtn('5')">5</button>
+    <button class="btn" onclick="handleBtn('6')">6</button>
+    <button class="btn operator" onclick="handleBtn('-')">-</button>
+
+    <button class="btn" onclick="handleBtn('7')">7</button>
+    <button class="btn" onclick="handleBtn('8')">8</button>
+    <button class="btn" onclick="handleBtn('9')">9</button>
+    <button class="btn operator" onclick="handleBtn('+')">+</button>
+
+    <button class="btn" onclick="handleBtn('.')">.</button>
+    <button class="btn" onclick="handleBtn('0')">0</button>
+    <button class="btn operator" onclick="handleBtn('%')">%</button>
+    <button class="btn equals" onclick="handleBtn('=')">=</button>
+  </div>
+</div>
+
+<script>
+  let current = '0';
+  let resetNext = false;
+
+  function updateDisplay(expr) {
+    document.getElementById('result').textContent = current;
+    document.getElementById('expression').textContent = expr || '';
+  }
+
+  function handleBtn(btn) {
+    if (btn === 'C') {
+      current = '0';
+      resetNext = false;
+      updateDisplay('');
+      return;
+    }
+
+    if (btn === '=') {
+      try {
+        let expr = current.replace('%', '/100').replace('X', '*');
+        let result = Function('"use strict"; return (' + expr + ')')();
+        updateDisplay(current + ' =');
+        current = String(parseFloat(result.toFixed(10)));
+        document.getElementById('result').textContent = current;
+        resetNext = true;
+      } catch {
+        current = 'Error';
+        updateDisplay('');
+        document.getElementById('result').textContent = 'Error';
+        resetNext = true;
+      }
+      return;
+    }
+
+    if (resetNext) {
+      if ('0123456789.'.includes(btn)) {
+        current = btn;
+      } else {
+        current = current + btn;
+      }
+      resetNext = false;
+    } else {
+      if (current === '0' && '0123456789'.includes(btn)) {
+        current = btn;
+      } else {
+        current += btn;
+      }
+    }
+
+    updateDisplay('');
+    document.getElementById('result').textContent = current;
+  }
+</script>
+</body>
+</html>
